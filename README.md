@@ -1,6 +1,6 @@
 # Crab Catch
 
-A small family-friendly browser game for the El Dorado Hills Rotary crab feed fundraiser. Players slide a crab pot, catch falling crabs and tri-tip, and let old boots and seaweed fall past. One round lasts as long as the song. Until the song file is added, each round is 75 seconds and the game stays quiet.
+A small family-friendly browser game for the El Dorado Hills Rotary crab feed fundraiser. Players slide a crab pot, catch falling crabs and tri-tip, and let old boots and seaweed fall past. One round lasts as long as the song.
 
 The game is plain HTML, CSS, and JavaScript. There is no build step and no external libraries. GitHub Pages serves this repository from the `main` branch at the site root:
 
@@ -33,27 +33,20 @@ The words in the `<title>` and meta description at the top of `index.html` are w
 
 Seaweed removes one life first. After the last life, it uses `points.seaweed` instead. Boots only use `points.boot`. Positive points add; negative points subtract.
 
-## Add the song
+## The song
 
-When the music is ready, put the file here and commit it to `main`:
-
-```
-assets/song.mp3
-```
-
-Create the `assets` folder if it is not there yet. That is the only step. Do not change the game code.
-
-On the next page load the round becomes the length of the song. Music starts when a player taps **Tap to Start** or **Play Again**, and it stops when the round ends. Until that file is there, the game runs silently for 75 seconds (or whatever `defaultRoundSeconds` is set to).
-
-The public URL for the file will be:
+The song is in place at `assets/song.mp3` ("Seas the Day", about 92 seconds). Its public URL is:
 
 https://hackmanj.github.io/crab-catch/assets/song.mp3
+
+The round lasts as long as that file. Music starts when a player taps **Tap to Start** or **Play Again**, and it stops when the round ends. To replace the track, put a new mp3 at the same path and commit it to `main`. No other change is required. If that file is removed, the game runs quietly for 75 seconds (or whatever `defaultRoundSeconds` is set to).
 
 ## Files
 
 - `index.html` — page, canvas, buttons, and styles
 - `game.js` — settings and the game
 - `sw.js` — lets the page notice a missing song without a browser error. Leave it in place.
+- `assets/song.mp3` — the round's music ("Seas the Day")
 - `.nojekyll` — tells GitHub Pages not to run Jekyll
 
 ## Publish
