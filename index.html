@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Crab Catch</title>
+  <meta name="description" content="Crab Catch is a family-friendly game for the El Dorado Hills Rotary Seas the Day Crab and Tri-Tip Feed on Saturday, March 13, 2027.">
+  <meta name="theme-color" content="#1577b5">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231577b5'/%3E%3Cellipse cx='16' cy='19' rx='8' ry='6' fill='%23e23d2b'/%3E%3Ccircle cx='7' cy='15' r='3.2' fill='%23e23d2b'/%3E%3Ccircle cx='25' cy='15' r='3.2' fill='%23e23d2b'/%3E%3Ccircle cx='13' cy='16.5' r='1.5' fill='%23fff'/%3E%3Ccircle cx='19' cy='16.5' r='1.5' fill='%23fff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --navy: #12315c;
+      --sea: #1577b5;
+      --sea-deep: #0c4e86;
+      --sky-top: #8ecae6;
+      --sky-bottom: #e7f6fb;
+      --sand: #f6d7a2;
+      --sand-deep: #e4b56a;
+      --crab: #e23d2b;
+      --orange: #f08a2c;
+      --paper: #fffaf2;
+      --ink: #12315c;
+      --font: "Trebuchet MS", "Segoe UI", "Gill Sans", "DejaVu Sans", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      touch-action: none;
+      overscroll-behavior: none;
+      font-family: var(--font);
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 30%, var(--sea) 58%, var(--sand) 82%, var(--sand-deep) 100%);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    #stage {
+      position: relative;
+      overflow: hidden;
+      container-type: inline-size;
+      background: var(--sky-top);
+      box-shadow: 0 12px 40px rgba(8, 24, 48, 0.28);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    button, a.btn {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--navy);
+      outline-offset: 2px;
+    }
+
+    #start-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.7rem 0.8rem 0.6rem;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .start-top, .start-bottom {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .start-top { gap: 0.35rem; padding: 0 4.2rem; }
+    .start-bottom { gap: 0.45rem; }
+
+    #game-title {
+      margin: 0;
+      color: var(--crab);
+      font-weight: 800;
+      font-size: 40px;
+      font-size: clamp(32px, 11cqi, 64px);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    #instructions, #hint, #best-start, .club, #best-line, #event-date, #end-kicker, #new-best {
+      margin: 0;
+    }
+
+    #instructions {
+      font-size: 16px;
+      font-size: clamp(14px, 3.6cqi, 20px);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--navy);
+      max-width: 28em;
+    }
+
+    #hint, #best-start {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    #hint { font-weight: 600; opacity: 0.9; }
+
+    .club {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      border: 0;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 18px;
+      font-size: clamp(16px, 4.4cqi, 22px);
+      line-height: 1;
+      pointer-events: auto;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-start, .btn-again {
+      background: var(--orange);
+      color: var(--navy);
+      box-shadow: 0 3px 0 #c86a12;
+    }
+
+    .btn-ticket {
+      background: var(--crab);
+      color: #fff;
+      box-shadow: 0 3px 0 #9d2418;
+    }
+
+    .btn-again {
+      background: #fff;
+      box-shadow: 0 3px 0 rgba(18, 49, 92, 0.18);
+      border: 2px solid var(--navy);
+    }
+
+    #hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .framed #hud { top: 40px; }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    #hud-score, #hud-time, #mute, #open-full, #pause-badge {
+      background: rgba(255, 250, 242, 0.94);
+      color: var(--navy);
+      border-radius: 999px;
+      box-shadow: 0 2px 0 rgba(18, 49, 92, 0.12);
+    }
+
+    #hud-score, #hud-time {
+      font-weight: 800;
+      font-size: 16px;
+      font-size: clamp(14px, 3.8cqi, 22px);
+      padding: 0.28rem 0.7rem;
+    }
+
+    #hud-time {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+    }
+
+    .lives {
+      display: flex;
+      gap: 4px;
+      padding-left: 2px;
+    }
+
+    .life {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(18, 49, 92, 0.18);
+      box-shadow: inset 0 0 0 2px rgba(18, 49, 92, 0.2);
+    }
+
+    .life.on { background: var(--crab); box-shadow: none; }
+
+    #mute, #open-full {
+      position: absolute;
+      top: 8px;
+      z-index: 6;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+      pointer-events: auto;
+    }
+
+    #mute {
+      right: 8px;
+      min-height: 36px;
+      padding: 0.25rem 0.7rem;
+      border: 2px solid var(--navy);
+    }
+
+    #open-full {
+      left: 8px;
+      padding: 0.28rem 0.55rem;
+    }
+
+    #pause-badge {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      padding: 0.7rem 1.2rem;
+      font-weight: 800;
+      font-size: 22px;
+      pointer-events: none;
+    }
+
+    #end-screen {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      width: min(92%, 440px);
+      max-height: 80%;
+      overflow: auto;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 20px;
+      border-top: 8px solid var(--crab);
+      box-shadow: 0 16px 40px rgba(8, 24, 48, 0.28);
+      text-align: center;
+      padding: 0.85rem 0.95rem 0.75rem;
+    }
+
+    #end-kicker {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      color: var(--sea-deep);
+    }
+
+    .score-wrap {
+      margin: 0.15rem 0 0;
+      line-height: 0.9;
+    }
+
+    #final-score {
+      display: block;
+      font-size: 56px;
+      font-size: clamp(42px, 14cqi, 72px);
+      color: var(--crab);
+      font-weight: 800;
+    }
+
+    .score-label {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--sea-deep);
+    }
+
+    #best-line {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    #new-best {
+      margin-top: 0.15rem;
+      font-weight: 800;
+      color: var(--orange);
+    }
+
+    #event-name {
+      margin: 0.7rem 0 0.2rem;
+      font-size: 18px;
+      font-size: clamp(16px, 4.5cqi, 26px);
+      line-height: 1.25;
+      color: var(--navy);
+    }
+
+    #event-date {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .end-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      margin: 0.75rem 0 0.55rem;
+    }
+
+    .end-actions .btn { flex: 1 1 130px; }
+
+    #start-screen[hidden],
+    #end-screen[hidden],
+    #hud[hidden],
+    #pause-badge[hidden],
+    #open-full[hidden],
+    #new-best[hidden],
+    #best-start[hidden] {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    noscript p {
+      color: #fff;
+      font-family: var(--font);
+      padding: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="canvas" width="480" height="640" draggable="false" aria-label="Crab Catch. Move the crab pot to catch crabs and tri-tip."></canvas>
+
+      <section id="start-screen">
+        <div class="start-top">
+          <h1 id="game-title">Crab Catch</h1>
+          <p id="instructions">Slide the pot to catch crabs and tri-tip. Let old boots and seaweed fall past.</p>
+          <p id="hint">Arrow keys, A and D, mouse, or a finger.</p>
+        </div>
+        <div class="start-bottom">
+          <p id="best-start" hidden></p>
+          <button id="start" class="btn btn-start" type="button">Tap to Start</button>
+          <p id="club-start" class="club">El Dorado Hills Rotary</p>
+        </div>
+      </section>
+
+      <div id="hud" hidden>
+        <div class="hud-left">
+          <div id="hud-score"><span class="score-label">Score</span> <strong id="hud-score-value">0</strong></div>
+          <div id="hud-lives" class="lives" aria-label="Lives"></div>
+        </div>
+        <div id="hud-time">1:15</div>
+      </div>
+
+      <button id="mute" type="button" aria-pressed="false">Mute</button>
+      <a id="open-full" hidden target="_blank" rel="noopener">Open full screen</a>
+      <div id="pause-badge" hidden>Paused</div>
+
+      <section id="end-screen" hidden>
+        <p id="end-kicker">Nice catch!</p>
+        <p class="score-wrap"><span class="score-label">Score</span> <strong id="final-score">0</strong></p>
+        <p id="best-line">Best <strong id="best-score">0</strong></p>
+        <p id="new-best" hidden>New high score!</p>
+        <h2 id="event-name">Seas the Day Crab and Tri-Tip Feed</h2>
+        <p id="event-date">Saturday, March 13, 2027</p>
+        <div class="end-actions">
+          <a id="tickets" class="btn btn-ticket" target="_blank" rel="noopener" href="https://www.assistanceleague.org/chapter/sierrafoothills/crab-feed/">Get Tickets</a>
+          <button id="again" class="btn btn-again" type="button">Play Again</button>
+        </div>
+        <p id="club-end" class="club">El Dorado Hills Rotary</p>
+      </section>
+
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </div>
+  </div>
+  <noscript><p>Crab Catch needs JavaScript to play.</p></noscript>
+  <!-- On-screen words, colors, and difficulty are in the SETTINGS block at the top of game.js. -->
+  <script src="game.js"></script>
+</body>
+</html>
